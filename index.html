@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sync Radar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm consulting worksheet, precise, figure-first
+   IDEA: the Sync-Model's 2x2 and its four axes, with the 7S "molecule" beside it, redrawn live
+   PICTURE: a four-axis radar of alignment, a 2x2 quadrant board, and the 7S diagram
+   COLOUR and TYPE: white, ink #101418, warm yellow slab for the key figures; Manrope
+   LAYOUT: results first (radar + quadrants + 7S), questionnaire beside (wide) or below (narrow) */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9edf1);--mut:light-dark(#56616d,#9ba7b3);
+--line:light-dark(#e2e6ea,#27313b);--soft:light-dark(#f4f6f8,#171d23);--inv:light-dark(#eef1f6,#18202a);
+--yel:#ffd84a;--red:light-dark(#c1121f,#ff6b6b);--amb:light-dark(#a8660b,#f0b450);--blu:light-dark(#0b4f8a,#6fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 8px;font-weight:700;text-wrap:balance}
+h2{font-size:22px;margin:0 0 6px;font-weight:700}
+h3{font-size:18px;margin:0;font-weight:700}
+.lede{color:var(--mut);margin:0;max-width:70ch}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-weight:500;background:transparent;color:var(--ink);border:0;padding:0 18px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+input[type=text],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+input[type=text]{min-height:44px;width:min(320px,100%)}
+textarea{width:100%;min-height:96px;resize:vertical}
+.btn{font:inherit;font-weight:500;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--mut)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.sumbox{margin-top:12px;max-width:760px}.sumbox summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+.sumbox textarea{min-height:220px;font-size:14px}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
+input[type=file]{font:inherit;font-size:15px;max-width:100%}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:start}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--yel);color:#101418;border-radius:10px;padding:14px 16px;margin:0 0 18px}
+.keys b{display:block;font-size:clamp(26px,3.4vw,36px);line-height:1.1}
+.keys span{font-size:13px}
+.panel{margin:0 0 22px}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.quad{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;gap:6px;font-size:13px}
+.quad .h{color:var(--mut);font-weight:500;text-align:center;align-self:end}
+.quad .v{color:var(--mut);font-weight:500;align-self:center;padding-right:4px}
+.qc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft)}
+.qc.inv{background:var(--inv)}
+.qc b{display:block;font-size:15px}
+.qc .n{font-size:28px;font-weight:700;line-height:1.15}
+.qc .t{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.qc .t div{height:100%;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:6px 0 12px}
+.legend i{display:inline-block;width:22px;height:0;vertical-align:middle;margin-right:6px;border-top:3px solid}
+.ins{margin:0;padding-left:1.1em;display:grid;gap:8px;font-size:15px}
+.part{margin-top:8px;padding:10px 0 0;border-top:3px solid var(--ink)}
+.part p{color:var(--mut);font-size:15px;margin:4px 0 0}
+.q{border-top:1px solid var(--line);padding:20px 0}
+.qh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.tag{font-size:13px;color:var(--mut)}
+.desc{color:var(--mut);font-size:15px;margin:2px 0 10px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:8px 0}
+.sc{display:flex;gap:4px}
+.sc label{position:relative}
+.sc input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sc span{display:grid;place-items:center;width:40px;height:44px;border:1px solid var(--line);border-radius:8px;font-weight:500;font-size:15px}
+.sc input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sc input:focus-visible+span{outline:3px solid var(--blu);outline-offset:2px}
+.scale{font-size:13px;color:var(--mut);margin:0 0 4px}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.it{grid-template-columns:minmax(0,1fr)}.sc span{width:auto;min-width:44px;flex:1}.sc{width:100%}.sc label{flex:1;display:flex}.keys{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}}
+@media(prefers-reduced-motion:no-preference){.qc .t div{transition:width .35s ease}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Sync Radar</h1>
+      <p class="lede">Een perceptieprofiel van een organisatie, een project of team, of een persoon: hoe de vier kwadranten van het Sync-Model en de zeven elementen van het 7S-model op elkaar zijn afgestemd.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Wat beoordeel je?">
+      <button type="button" data-t="company">Organisatie</button>
+      <button type="button" data-t="project">Project of team</button>
+      <button type="button" data-t="person">Persoon</button>
+    </div>
+  </div>
+  <div class="ctl">
+    <input type="text" id="nm" placeholder="Naam van wat je beoordeelt" aria-label="Naam van wat je beoordeelt">
+    <button class="btn" id="sample" type="button">Voorbeeldantwoorden laden</button>
+    <button class="btn" id="reset" type="button">Antwoorden wissen</button>
+    <!-- ============================================================
+         E-MAILADRES: het adres waarnaar de samenvatting gemaild wordt,
+         stel je in bovenaan het script, op de regel die begint met
+         const MAIL_TO = ...   (zoek in dit bestand naar "MAIL_TO").
+         ============================================================ -->
+    <a class="btn" id="mail" href="mailto:">Samenvatting mailen</a>
+    <button class="btn" id="xdl" type="button" hidden>Excel-lijn downloaden</button>
+    <span id="msg" class="tag" aria-live="polite"></span>
+  </div>
+  <details class="sumbox">
+    <summary>Samenvatting tonen</summary>
+    <p class="tag">Opent je mailprogramma niet? Selecteer dan deze tekst, kopieer hem en stuur hem naar <b id="addr"></b>.</p>
+    <textarea id="sumtxt" readonly aria-label="Samenvatting"></textarea>
+  </details>
+  <details class="sumbox" id="impbox">
+    <summary>Excel-lijn importeren (Microsoft Forms)</summary>
+    <p class="tag">Kies het Excel-bestand dat Microsoft Forms exporteert (of een CSV-bestand). Je kunt ook in Excel de kopregel en een of meer rijen kopiëren en hieronder plakken. Kies daarna welke lijn je wilt bekijken.</p>
+    <div class="ctl" style="margin-top:8px">
+      <input type="file" id="xf" accept=".xlsx,.xls,.csv,.txt" aria-label="Excel- of CSV-bestand kiezen">
+    </div>
+    <textarea id="xp" placeholder="Of plak hier de kopregel en de rijen uit Excel" aria-label="Geplakte rijen uit Excel" style="min-height:96px;margin-top:8px"></textarea>
+    <div class="ctl"><button class="btn" id="xpb" type="button">Geplakte tekst lezen</button></div>
+    <div class="ctl" id="xrow" hidden>
+      <select id="xsel" aria-label="Kies een lijn"></select>
+      <button class="btn" id="ximp" type="button">Deze lijn importeren</button>
+    </div>
+    <p class="tag" id="xmsg" aria-live="polite"></p>
+  </details>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap grid">
+  <section aria-label="Resultaten">
+    <div class="keys">
+      <div><b id="kS">–</b><span>Sync-afstemming /100</span></div>
+      <div><b id="k7">–</b><span>7S-afstemming /100</span></div>
+      <div><b id="kN">–</b><span>Stellingen beantwoord</span></div>
+    </div>
+
+    <div class="panel">
+      <h2>Sync-radar</h2>
+      <p class="tag" style="margin:0">Afstemming op de vier synchronisatie-assen (100 = de twee kwadranten scoren gelijk).</p>
+      <div class="fig"><svg id="radar" role="img" aria-label="Radar met de afstemming op de vier synchronisatie-assen"></svg></div>
+      <div class="legend">
+        <span><i style="border-color:var(--blu)"></i>Profiel</span>
+        <span><i style="border-color:var(--amb);border-top-style:dashed"></i>Grens spanning (81)</span>
+        <span><i style="border-color:var(--red);border-top-style:dashed"></i>Grens breuk (63)</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>De vier kwadranten</h2>
+      <div class="quad" id="quad"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Wat opvalt</h2>
+      <ul class="ins" id="ins"></ul>
+    </div>
+
+    <div class="panel">
+      <h2>7S-diagram</h2>
+      <div class="fig"><svg id="mol" role="img" aria-label="De zeven elementen van het 7S-model met scoreringen en verbindingen gekleurd volgens de afstemming"></svg></div>
+      <div class="legend">
+        <span><i style="border-color:var(--line)"></i>Afgestemd (verschil kleiner dan 0,75)</span>
+        <span><i style="border-color:var(--amb);border-top-style:dashed"></i>Spanning (0,75 tot 1,5)</span>
+        <span><i style="border-color:var(--red)"></i>Niet afgestemd (1,5 of meer)</span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Vragenlijst">
+    <p class="scale">1 = helemaal oneens · 2 = oneens · 3 = neutraal · 4 = eens · 5 = helemaal eens</p>
+    <div id="qs"></div>
+    <div class="q">
+      <h3>Observaties</h3>
+      <p class="desc">Feiten, uitspraken of context achter je antwoorden.</p>
+      <textarea id="notes" aria-label="Observaties"></textarea>
+    </div>
+    <p class="note"><b>Bron.</b> De kwadranten en synchronisatie-assen komen uit het Sync-Model van Ellen Bisschop (2026). Het 7S-model werd ontwikkeld door Robert H. Waterman Jr., Thomas J. Peters en Julien R. Phillips, met bijdragen van Richard T. Pascale en Anthony G. Athos (Waterman, Peters en Phillips, 1980; Peters en Waterman, 1982). De diagrammen zijn eigen tekeningen; de stellingen en de scoring zijn een eigen uitwerking.</p>
+    <p class="note"><b>Geen band met McKinsey.</b> "McKinsey" is een merknaam van McKinsey &amp; Company. Deze tool is niet verbonden aan, gesponsord door of goedgekeurd door McKinsey &amp; Company.</p>
+    <p class="note"><b>Beperkingen.</b> De Sync Radar geeft een perceptieprofiel, geen Sync Score: die laatste is een klinisch-diagnostisch oordeel. De stellingen zijn nog niet statistisch gevalideerd; lees de uitkomst als vertrekpunt voor een gesprek, niet als meting of oordeel over personen. Het element personeel telt alleen mee in het 7S-diagram, niet in de kwadranten. De antwoorden worden alleen in deze browser bewaard, tenzij je ze zelf mailt of downloadt.</p>
+  </section>
+</div></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+/* ================================================================
+   E-MAILADRES INSTELLEN
+   Vervang het adres tussen de aanhalingstekens hieronder door het
+   adres dat de samenvattingen moet ontvangen.
+   Meerdere adressen: scheid ze met een komma, zonder spaties,
+   bijvoorbeeld 'een@voorbeeld.be,twee@voorbeeld.be'.
+   ================================================================ */
+const MAIL_TO = 'administration@groepspraktijkdemens.be';
+/* ================================================================ */
+
+/* Groepen: de 7 elementen van het 7S-model, daarna de 3 Sync-modules.
+   q = kwadrant: St structuur, C cultuur, A agency, S subjectiviteit, '' = alleen 7S */
+const G=[
+ {k:'strategy',n:'Strategie',hard:1,q:'St',cnt:4,d:{o:'Het plan om de doelen te bereiken en een voorsprong op te bouwen.',p:'Je richting: je doelen en hoe je ze wilt bereiken.'}},
+ {k:'structure',n:'Structuur',hard:1,q:'St',cnt:4,d:{o:'Hoe werk, rollen en rapportagelijnen georganiseerd zijn.',p:'Hoe je je rollen en verplichtingen organiseert.'}},
+ {k:'systems',n:'Systemen',hard:1,q:'St',cnt:4,d:{o:'Processen, informatie, meetinstrumenten en beloning.',p:'Je routines, gewoonten en hulpmiddelen.'}},
+ {k:'values',n:'Gedeelde waarden',hard:0,q:'C',cnt:4,d:{o:'De kernwaarden en het gemeenschappelijke doel, in het midden van het model.',p:'Je kernwaarden en je gevoel van zin.'}},
+ {k:'style',n:'Stijl',hard:0,q:'A',cnt:4,d:{o:'Hoe leidinggevenden zich gedragen en hun tijd besteden.',p:'Hoe je leidt, beslist en met anderen omgaat.'}},
+ {k:'staff',n:'Personeel',hard:0,q:'',cnt:4,d:{o:'De mensen: aantal, rollen, ontwikkeling en behoud.',p:'De mensen om je heen: mentors, collega\'s, team.'}},
+ {k:'skills',n:'Vaardigheden',hard:0,q:'A',cnt:4,d:{o:'De onderscheidende competenties waar de strategie op steunt.',p:'Je vaardigheden en hoe je ze opbouwt.'}},
+ {k:'subj',n:'Subjectiviteit',sync:1,q:'S',cnt:8,d:{o:'Je eigen beleving: drijfveren, veiligheid, jezelf kunnen zijn, energie.',p:'Je innerlijke beleving: drijfveren, veiligheid, jezelf kunnen zijn, energie.'}},
+ {k:'cult',n:'Cultuur',sync:1,q:'C',cnt:8,d:{o:'Ongeschreven regels, gedeelde betekenis en macht.',p:'De ongeschreven regels en de cultuur in je werkomgeving.'}},
+ {k:'agen',n:'Agency',sync:1,q:'A',cnt:6,d:{o:'Wat mensen werkelijk doen: consistentie, feedback, gedrag volgens de waarden.',p:'Wat je werkelijk doet: consistentie, feedback, handelen volgens je waarden.'}}
+];
+const OFF=[];{let o=0;G.forEach(g=>{OFF.push(o);o+=g.cnt})}
+const NQ=OFF[OFF.length-1]+G[G.length-1].cnt; /* 50 */
+
+const IO=[
+ ['{O} heeft een duidelijke strategie die mensen in een paar zinnen kunnen uitleggen.','De strategie steunt op een realistisch beeld van de omgeving en de concurrentie.','Geld, mensen en tijd worden verdeeld volgens de prioriteiten van de strategie.','De strategie wordt herzien en bijgestuurd wanneer de omstandigheden veranderen.'],
+ ['Rollen, verantwoordelijkheden en rapportagelijnen zijn duidelijk.','De manier waarop het werk verdeeld is, ondersteunt de strategie.','Beslissingen worden op het juiste niveau genomen, zonder onnodige escalatie.','De afstemming tussen afdelingen of werkstromen verloopt vlot.'],
+ ['Processen helpen mensen hun werk te doen in plaats van het te hinderen.','Informatie en rapportering leveren tijdig betrouwbare gegevens.','Prestaties worden gemeten aan de doelen die er echt toe doen.','Beloningen en prikkels stimuleren het gedrag dat de strategie nodig heeft.'],
+ ['De kernwaarden van {O} zijn duidelijk en worden breed begrepen.','Het dagelijkse gedrag weerspiegelt de uitgesproken waarden.','De waarden ondersteunen de huidige strategie.','Mensen delen een gevoel van gemeenschappelijk doel.'],
+ ['{L} gedragen zich zoals ze van anderen vragen.','De leiderschapsstijl past bij de uitdagingen waar {O} voor staat.','Mensen kunnen problemen aankaarten en openlijk van mening verschillen.','{L} besteden hun tijd aan wat volgens de strategie het belangrijkst is.'],
+ ['{O} heeft het juiste aantal mensen in de juiste rollen.','Aanwerving en bezetting brengen de mensen binnen die de strategie nodig heeft.','Mensen worden ontwikkeld, gecoacht en krijgen ruimte om te groeien.','Goede mensen blijven, en de motivatie is hoog.'],
+ ['{O} heeft de onderscheidende vaardigheden waar de strategie op steunt.','Tekorten aan vaardigheden worden tijdig opgemerkt en aangepakt.','Kennis wordt gedeeld in plaats van binnen eilandjes gehouden.','{O} kan snel nieuwe vaardigheden aanleren wanneer dat nodig is.']
+];
+const IP=[
+ ['Ik heb duidelijke doelen voor de komende een tot drie jaar.','Mijn doelen steunen op een realistisch beeld van mijn situatie en kansen.','Ik besteed mijn tijd en energie volgens mijn prioriteiten.','Ik herzie en stuur mijn plannen bij wanneer de dingen veranderen.'],
+ ['Mijn rollen en verplichtingen zijn duidelijk afgebakend.','De manier waarop ik mijn werk organiseer, ondersteunt mijn doelen.','Ik weet welke beslissingen de mijne zijn, en ik neem ze.','Mijn rollen (werk, gezin, andere) passen samen zonder voortdurend conflict.'],
+ ['Mijn dagelijkse routines en gewoonten ondersteunen mijn doelen.','Ik gebruik hulpmiddelen die me geïnformeerd en georganiseerd houden.','Ik volg mijn vooruitgang op ten opzichte van wat ertoe doet.','De manier waarop ik mezelf beloon, versterkt het juiste gedrag.'],
+ ['Ik kan mijn kernwaarden benoemen.','Mijn dagelijkse keuzes weerspiegelen die waarden.','Mijn doelen zijn in lijn met mijn waarden.','Ik ervaar zin in wat ik doe.'],
+ ['Ik gedraag me zoals ik van anderen vraag.','Mijn manier van werken past bij de situaties waarin ik me bevind.','Ik vraag om feedback en ga constructief om met meningsverschillen.','Ik richt mijn aandacht op wat volgens mijn prioriteiten belangrijk is.'],
+ ['Ik heb de juiste mensen om me heen: mentors, collega\'s, een team.','Ik bouw actief aan de relaties die mijn doelen nodig hebben.','Ik steun de ontwikkeling van de mensen om me heen.','Mijn belangrijkste relaties zijn stabiel en geven energie.'],
+ ['Ik heb de vaardigheden waar mijn doelen op steunen.','Ik herken mijn tekorten en werk eraan.','Ik deel wat ik weet met anderen.','Ik leer snel nieuwe vaardigheden wanneer dat nodig is.']
+];
+const ADV={o:{strategy:'Maak de paar prioriteiten die ertoe doen duidelijk en koppel de verdeling van middelen eraan.',structure:'Herteken rollen en beslissingsbevoegdheden rond de strategie, en schrap onnodige escalatie.',systems:'Bekijk de processen, meetinstrumenten en prikkels waar mensen dagelijks mee werken.',values:'Maak de waarden concreet: benoem het gedrag dat ze uitdrukt en het gedrag dat ze tegenspreekt.',style:'Kijk hoe leidinggevenden hun tijd besteden en hoe ze reageren op slecht nieuws.',staff:'Ga na of de juiste mensen in de sleutelrollen zitten, en hoe talent ontwikkeld en behouden wordt.',skills:'Benoem de twee of drie vaardigheden waar de strategie op steunt en bouw ze bewust op.'},
+ p:{strategy:'Schrijf twee of drie doelen op en toets je agenda eraan.',structure:'Maak een lijst van je rollen en verplichtingen, en laat los of herbespreek wat botst.',systems:'Kies één routine om toe te voegen en één om te stoppen die je doelen het meest zouden helpen.',values:'Benoem je drie belangrijkste waarden en één recente keuze die ertegenin ging.',style:'Vraag twee mensen die je vertrouwt om eerlijke feedback over hoe je met anderen samenwerkt.',staff:'Breng in kaart welke relaties je doelen nodig hebben en welke ontbreken.',skills:'Kies één vaardigheid waar je doelen op steunen en maak er een leerplan voor.'}};
+
+
+/* Stellingen van de Sync-modules: organisatie en project ({O}), en persoon */
+const SO=[
+ ['Ik weet wat mij in dit werk drijft.','Mijn werk sluit aan bij wat ik belangrijk vind.','Ik durf hier fouten toe te geven zonder negatieve gevolgen.','Ik kan hier zorgen of twijfels uitspreken.','Ik kan in mijn rol mezelf zijn.','Wat ik hier doe, past bij wie ik ben.','Mijn werk geeft me over het algemeen meer energie dan het kost.','Na het werk heb ik nog energie voor mijn leven thuis.'],
+ ['We begrijpen hier op dezelfde manier waarom ons werk ertoe doet.','Belangrijke woorden, zoals kwaliteit of klant, betekenen hier voor iedereen hetzelfde.','De ongeschreven regels komen overeen met wat officieel gezegd wordt.','Ongeschreven regels kunnen hier bespreekbaar gemaakt worden.','Invloed hangt hier af van argumenten, niet van positie of nabijheid tot de top.','Wie weinig formele macht heeft, wordt hier toch gehoord.','Wat er over {O} verteld wordt, klopt met wat mensen dagelijks meemaken.','Wat officieel over veranderingen gecommuniceerd wordt, klopt met wat mensen er onderling over zeggen.'],
+ ['Mensen doen hier wat ze zeggen te zullen doen.','Afspraken worden hier nagekomen, ook onder druk.','Feedback gaat hier vlot in alle richtingen, ook naar boven.','Mensen horen tijdig hoe hun werk overkomt.','Mensen handelen hier volgens de waarden, ook als niemand kijkt.','Wie ingaat tegen de waarden, wordt daarop aangesproken.']
+];
+const SP=[
+ ['Ik weet wat mij drijft.','Mijn werk sluit aan bij wat ik belangrijk vind.','Ik durf fouten toe te geven aan de mensen met wie ik werk.','Ik kan zorgen of twijfels uitspreken bij de mensen die ertoe doen.','In mijn rollen kan ik mezelf zijn.','Wat ik doe, past bij wie ik ben.','Mijn werk geeft me over het algemeen meer energie dan het kost.','Na het werk heb ik nog energie voor mijn leven thuis.'],
+ ['In mijn werkomgeving begrijpen we op dezelfde manier waarom ons werk ertoe doet.','Belangrijke woorden betekenen in mijn werkomgeving voor iedereen hetzelfde.','De ongeschreven regels om mij heen komen overeen met wat officieel gezegd wordt.','Ik kan ongeschreven regels bespreekbaar maken.','In mijn werkomgeving hangt invloed af van argumenten, niet van positie.','Ook wanneer ik weinig formele macht heb, word ik gehoord.','Wat er over mijn werkomgeving verteld wordt, klopt met wat ik dagelijks meemaak.','Wat officieel over veranderingen gezegd wordt, klopt met wat ik ervaar.'],
+ ['Ik doe wat ik zeg te zullen doen.','Ik kom afspraken na, ook onder druk.','Ik geef en vraag feedback, ook aan wie boven mij staat.','Ik hoor tijdig hoe mijn werk overkomt.','Ik handel volgens mijn waarden, ook als niemand kijkt.','Ik spreek anderen aan wanneer ze ingaan tegen gedeelde waarden.']
+];
+const TOK={company:{O:'de organisatie',L:'Leidinggevenden'},project:{O:'het project',L:'De projectleiders'}};
+const SAMPLE={
+ company:[4,4,4,4,4,4,3,4,4,3,4,3,3,3,3,3,3,3,3,3,3,2,3,2,4,3,4,3, 2,2,2,2,3,2,2,1, 3,3,2,3,2,2,3,2, 3,3,3,3,3,3],
+ project:[5,4,4,4,4,3,4,3,3,2,3,2,3,3,3,4,4,4,3,4,2,2,3,2,3,2,3,3, 4,4,3,4,3,3,2,2, 3,4,3,3,3,3,4,3, 4,4,3,3,4,3],
+ person:[4,3,3,3,3,3,4,2,2,3,2,2,5,4,4,4,4,3,4,3,3,3,4,3,4,4,4,4, 4,4,3,3,4,4,2,2, 3,3,3,3,3,3,3,3, 4,4,3,3,4,3]};
+const KEY='sync-radar-v1',blank=()=>Array(NQ).fill(null);
+let st={t:'company',a:{company:[...SAMPLE.company],project:blank(),person:blank()},nm:{company:'',project:'',person:''},no:{company:'',project:'',person:''}};
+try{let v=JSON.parse(localStorage.getItem(KEY));
+  if(!v){const old=JSON.parse(localStorage.getItem('7s-diag-v1'));if(old&&old.a){v=old;for(const t in v.a)v.a[t]=[...v.a[t],...Array(NQ).fill(null)].slice(0,NQ)}}
+  if(v&&v.a){for(const t in v.a)v.a[t]=[...v.a[t],...Array(NQ).fill(null)].slice(0,NQ);st=Object.assign(st,v)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const low=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const txt=(gi,ii)=>{
+  const per=st.t==='person',t=TOK[st.t];
+  if(gi<7)return per?IP[gi][ii]:cap(IO[gi][ii].replace(/\{O\}/g,t.O).replace(/\{L\}/g,t.L));
+  const r=(per?SP:SO)[gi-7][ii];return per?r:cap(r.replace(/\{O\}/g,t.O));
+};
+const col=v=>v==null?'var(--line)':v<2.5?'var(--red)':v<3.5?'var(--amb)':'var(--blu)';
+const f1=v=>v==null?'–':v.toFixed(1).replace('.',',');
+const mean=r=>r.length?r.reduce((p,c)=>p+c,0)/r.length:null;
+
+const QN={S:'Subjectiviteit',C:'Cultuur',A:'Agency',St:'Structuur'};
+const AXES=[
+ {k:'bel',n:'Belonging',a:'S',b:'C',adv:'Maak de kloof tussen uitgesproken en geleefde waarden bespreekbaar, bijvoorbeeld in een teamsessie over de ongeschreven regels.'},
+ {k:'int',n:'Integriteit',a:'C',b:'St',adv:'Pas één prikkel of KPI aan, zodat wat beloofd wordt en wat beloond wordt weer samenvallen.'},
+ {k:'con',n:'Congruentie',a:'S',b:'A',adv:'Herstel de verbinding tussen drijfveren en het dagelijkse werk, bijvoorbeeld met een gesprek over de invulling van de rol.'},
+ {k:'ena',n:'Enablement',a:'A',b:'St',adv:'Herontwerp een besluitvormings- of feedbackproces dat autonomie of input van onderuit afremt.'}];
+const DIAG=[{n:'Diagonaal A',a:'S',b:'St'},{n:'Diagonaal B',a:'C',b:'A'}];
+const align=g=>g==null?null:100-g/4*100;
+
+function calc(){
+  const a=st.a[st.t];
+  const gv=G.map((g,i)=>{const r=a.slice(OFF[i],OFF[i]+g.cnt).filter(x=>x!=null);return mean(r)});
+  const Q={};
+  for(const q of ['S','C','A','St']){const r=[];G.forEach((g,i)=>{if(g.q===q)a.slice(OFF[i],OFF[i]+g.cnt).forEach(x=>{if(x!=null)r.push(x)})});Q[q]=mean(r)}
+  const ax=AXES.map(x=>({...x,g:Q[x.a]!=null&&Q[x.b]!=null?Math.abs(Q[x.a]-Q[x.b]):null}));
+  const dg=DIAG.map(x=>({...x,g:Q[x.a]!=null&&Q[x.b]!=null?Math.abs(Q[x.a]-Q[x.b]):null}));
+  const av=gv.slice(0,7),pairs=[];for(let i=0;i<7;i++)for(let j=i+1;j<7;j++)if(av[i]!=null&&av[j]!=null)pairs.push({i,j,g:Math.abs(av[i]-av[j])});
+  const mg=pairs.length?mean(pairs.map(p=>p.g)):null;
+  const axg=ax.filter(x=>x.g!=null);
+  return {gv,av,Q,ax,dg,pairs,mg,sync:axg.length?mean(axg.map(x=>align(x.g))):null,
+    hard:mean(av.filter((x,i)=>G[i].hard&&x!=null)),soft:mean(av.filter((x,i)=>!G[i].hard&&x!=null)),n:a.filter(x=>x!=null).length};
+}
+
+function renderQs(){
+  let h='';
+  G.forEach((g,gi)=>{
+    if(gi===0)h+=`<div class="part"><h2>Deel 1. De zeven elementen van het 7S-model</h2><p>Strategie, structuur en systemen zijn de harde elementen; de andere vier de zachte.</p></div>`;
+    if(gi===7)h+=`<div class="part" style="margin-top:28px"><h2>Deel 2. De Sync-modules</h2><p>Stellingen over subjectiviteit, cultuur en agency, de kwadranten die het 7S-model maar gedeeltelijk ziet.</p></div>`;
+    const tag=g.sync?'Sync-kwadrant':(g.hard?'Hard element':'Zacht element')+(g.q?' · kwadrant '+low(QN[g.q]):' · alleen 7S');
+    h+=`<div class="q"><div class="qh"><h3>${g.n}</h3><span class="tag">${tag} · <span id="av${gi}">–</span></span></div><p class="desc">${g.d[st.t==='person'?'p':'o']}</p>`;
+    for(let ii=0;ii<g.cnt;ii++){const q=OFF[gi]+ii,v=st.a[st.t][q];
+      h+=`<div class="it"><span id="t${q}">${esc(txt(gi,ii))}</span><div class="sc" role="radiogroup" aria-labelledby="t${q}">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="q${q}" value="${n}"${v===n?' checked':''} aria-label="${n}"><span>${n}</span></label>`).join('')}</div></div>`}
+    h+='</div>';
+  });
+  $('qs').innerHTML=h;
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===st.t));
+  $('nm').value=st.nm[st.t]||'';$('notes').value=st.no[st.t]||'';
+}
+
+/* ---------- Sync-radar ---------- */
+const rs=$('radar');
+function drawRadar(){
+  const W=rs.clientWidth,H=rs.clientHeight;if(!W||!H)return;const c=calc();
+  const nar=W<480,cx=W/2,cy=H/2,fs=nar?12:13,R=Math.max(50,Math.min(H/2-70,nar?W/2-14:W/2-140));
+  const ang=[-90,0,90,180].map(d=>d*Math.PI/180);
+  const pt=(i,v)=>[cx+R*v/100*Math.cos(ang[i]),cy+R*v/100*Math.sin(ang[i])];
+  const ring=(v,stl)=>`<polygon points="${[0,1,2,3].map(i=>pt(i,v).join(',')).join(' ')}" fill="none" ${stl}/>`;
+  let s='';
+  [25,50,75,100].forEach(v=>s+=ring(v,'stroke="var(--line)" stroke-width="1"'));
+  s+=ring(81.25,'stroke="var(--amb)" stroke-width="1.5" stroke-dasharray="5 4"');
+  s+=ring(62.5,'stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"');
+  [0,1,2,3].forEach(i=>{const [x,y]=pt(i,100);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`});
+  const vals=c.ax.map(x=>align(x.g));
+  if(vals.every(v=>v!=null)){
+    s+=`<polygon points="${vals.map((v,i)=>pt(i,v).join(',')).join(' ')}" fill="var(--blu)" fill-opacity=".14" stroke="var(--blu)" stroke-width="2.5" stroke-linejoin="round"/>`;
+    vals.forEach((v,i)=>{const [x,y]=pt(i,v);s+=`<circle cx="${x}" cy="${y}" r="4.5" fill="${c.ax[i].g>=1.5?'var(--red)':c.ax[i].g>=.75?'var(--amb)':'var(--blu)'}"/>`});
+  }
+  const lab=(i,t1,t2,t3)=>{const [x,y]=pt(i,100);const off=18;
+    const L=nar?[[x,y-off-30,'middle'],[W-4,y-48,'end'],[x,y+off+12,'middle'],[4,y-48,'start']][i]:[[x,y-off-30,'middle'],[x+off,y-8,'start'],[x,y+off+12,'middle'],[x-off,y-8,'end']][i];
+    let tx=L[0],an=L[2];if(an==='start'&&tx>W-90){an='end';tx=W-4}if(an==='end'&&tx<90){an='start';tx=4}
+    return `<text x="${tx}" y="${L[1]}" text-anchor="${an}" font-size="${fs+1}" font-weight="700" fill="var(--ink)">${t1}</text><text x="${tx}" y="${L[1]+fs+4}" text-anchor="${an}" font-size="${fs}" fill="var(--mut)">${t2}</text><text x="${tx}" y="${L[1]+2*fs+8}" text-anchor="${an}" font-size="${fs}" fill="var(--mut)">${t3}</text>`};
+  c.ax.forEach((x,i)=>{const v=align(x.g);s+=lab(i,`${x.n} ${v==null?'–':Math.round(v)}`,`${QN[x.a]} ↔`,`${low(QN[x.b])}`)});
+  rs.innerHTML=s;
+}
+const ro1=new ResizeObserver(drawRadar);ro1.observe(rs);
+
+/* ---------- Kwadrantbord ---------- */
+function drawQuad(c){
+  const cell=(q,inv)=>{const v=c.Q[q];return `<div class="qc${inv?' inv':''}"><b>${QN[q]}</b><span class="n">${f1(v)}</span><div class="t"><div style="width:${v==null?0:(v-1)/4*100}%;background:${col(v)}"></div></div></div>`};
+  $('quad').innerHTML=`<span></span><span class="h">Onzichtbaar</span><span class="h">Zichtbaar</span><span class="v">Individueel</span>${cell('S',1)}${cell('A',0)}<span class="v">Collectief</span>${cell('C',1)}${cell('St',0)}`;
+}
+
+/* ---------- 7S-diagram ---------- */
+const POS={0:210,1:-90,2:-30,4:30,5:90,6:150};
+const s7=$('mol');
+function draw7(){
+  const W=s7.clientWidth,H=s7.clientHeight;if(!W||!H)return;const r0=calc();
+  const m=Math.min(W,H),R=m*0.36,r=Math.max(32,Math.min(48,m*0.11)),cx=W/2,cy=H/2;
+  const P=[0,1,2,3,4,5,6].map(i=>i===3?[cx,cy]:[cx+R*Math.cos(POS[i]*Math.PI/180),cy+R*Math.sin(POS[i]*Math.PI/180)]);
+  let L='';
+  r0.pairs.slice().sort((a,b)=>a.g-b.g).forEach(({i,j,g})=>{
+    const [x1,y1]=P[i],[x2,y2]=P[j],st2=g>=1.5?`stroke="var(--red)" stroke-width="3"`:g>=.75?`stroke="var(--amb)" stroke-width="2" stroke-dasharray="6 5"`:`stroke="var(--line)" stroke-width="1.5"`;
+    const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;
+    const opp=i!==3&&j!==3&&Math.abs(Math.abs(POS[i]-POS[j])-180)<1;
+    if(opp){const qx=cx-uy*R*0.95,qy=cy+ux*R*0.95,n1=Math.hypot(qx-x1,qy-y1),n2=Math.hypot(qx-x2,qy-y2);
+      L+=`<path d="M${x1+(qx-x1)/n1*r} ${y1+(qy-y1)/n1*r} Q${qx} ${qy} ${x2+(qx-x2)/n2*r} ${y2+(qy-y2)/n2*r}" fill="none" ${st2}/>`}
+    else L+=`<line x1="${x1+ux*r}" y1="${y1+uy*r}" x2="${x2-ux*r}" y2="${y2-uy*r}" ${st2}/>`;
+  });
+  const fs=m<420?11.5:12.5;
+  const N=[0,1,2,3,4,5,6].map(i=>{const [X,Y]=P[i],v=r0.av[i],pct=v==null?0:(v-1)/4*100;
+    const name=i===3?`<text x="${X}" y="${Y+12}" text-anchor="middle" font-size="${fs}" fill="var(--mut)">Gedeelde</text><text x="${X}" y="${Y+12+fs+1}" text-anchor="middle" font-size="${fs}" fill="var(--mut)">waarden</text>`:`<text x="${X}" y="${Y+16}" text-anchor="middle" font-size="${fs}" fill="var(--mut)">${G[i].n}</text>`;
+    return `<g><circle cx="${X}" cy="${Y}" r="${r}" fill="var(--bg)" stroke="var(--line)" stroke-width="5"/><circle cx="${X}" cy="${Y}" r="${r}" fill="none" stroke="${col(v)}" stroke-width="5" pathLength="100" stroke-dasharray="${pct} 100" transform="rotate(-90 ${X} ${Y})" stroke-linecap="round"/><text x="${X}" y="${Y-(i===3?6:2)}" text-anchor="middle" font-size="${m<420?18:21}" font-weight="700" fill="var(--ink)">${f1(v)}</text>${name}</g>`}).join('');
+  s7.innerHTML=L+N;
+}
+const ro2=new ResizeObserver(draw7);ro2.observe(s7);
+
+/* ---------- Inzichten ---------- */
+function insights(c){
+  const I=[],A=ADV[st.t==='person'?'p':'o'];
+  const qs=Object.keys(QN).filter(q=>c.Q[q]!=null).map(q=>({q,v:c.Q[q]}));
+  if(qs.length>=2){
+    const so=[...qs].sort((a,b)=>a.v-b.v),lo=so[0],hi=so[so.length-1];
+    I.push(`Sterkste kwadrant: ${low(QN[hi.q])} (${f1(hi.v)}). Zwakste: ${low(QN[lo.q])} (${f1(lo.v)}).`);
+    if(qs.length===4){const rest=so.slice(0,3).map(x=>x.v);if(hi.v-mean(rest)>=1)I.push(`Fixatie op één kwadrant: ${low(QN[hi.q])} ligt minstens een punt boven het gemiddelde van de andere drie. De organisatie stuurt vooral vanuit dat kwadrant en verwaarloost de rest.`)}
+  }
+  const br=c.ax.filter(x=>x.g!=null&&x.g>=1.5).sort((a,b)=>b.g-a.g),te=c.ax.filter(x=>x.g!=null&&x.g>=.75&&x.g<1.5);
+  br.forEach(x=>{const [h,l]=c.Q[x.a]>=c.Q[x.b]?[x.a,x.b]:[x.b,x.a];I.push(`Tegenstrijdigheid op de as ${low(x.n)}: ${low(QN[h])} (${f1(c.Q[h])}) tegenover ${low(QN[l])} (${f1(c.Q[l])}). Dit is meestal het sterkste signaal om in te grijpen. ${x.adv}`)});
+  te.forEach(x=>I.push(`Spanning op de as ${low(x.n)} (verschil ${f1(x.g)}). ${x.adv}`));
+  if(c.ax.every(x=>x.g!=null)&&!br.length&&!te.length)I.push('Geen enkele as toont spanning: de vier kwadranten zijn in grote lijnen op elkaar afgestemd.');
+  c.dg.forEach(x=>{if(x.g!=null&&x.g>=1.5)I.push(`${x.n} (${low(QN[x.a])} ↔ ${low(QN[x.b])}) toont een breuk van ${f1(x.g)}. Volgens het Sync-Model verschijnt die meestal als een gecombineerde breuk op twee aangrenzende assen.`)});
+  const rated=c.av.map((v,i)=>({v,i})).filter(o=>o.v!=null);
+  if(rated.length>=2){const so=[...rated].sort((a,b)=>a.v-b.v),lo=so[0];
+    I.push(`In het 7S-diagram blijft ${low(G[lo.i].n)} het meest achter (${f1(lo.v)}). ${A[G[lo.i].k]}`);
+    c.pairs.filter(p=>p.g>=1.5).sort((a,b)=>b.g-a.g).slice(0,2).forEach(p=>{const [a,b]=c.av[p.i]>=c.av[p.j]?[p.i,p.j]:[p.j,p.i];I.push(`7S: ${low(G[a].n)} (${f1(c.av[a])}) loopt voor op ${low(G[b].n)} (${f1(c.av[b])}), een verschil van ${f1(p.g)}.`)})}
+  if(c.n<NQ)I.push(`${NQ-c.n} stellingen zijn nog niet beantwoord, dus de resultaten zijn voorlopig.`);
+  if(!I.length)I.push('Beantwoord stellingen om resultaten te zien.');
+  return I;
+}
+
+function update(){
+  const c=calc();
+  $('kS').textContent=c.sync==null?'–':Math.round(c.sync);
+  $('k7').textContent=c.mg==null?'–':Math.round(100-c.mg/4*100);
+  $('kN').textContent=c.n+'/'+NQ;
+  G.forEach((g,i)=>{const e=$('av'+i);if(e)e.textContent=c.gv[i]==null?'niet beoordeeld':'gemiddelde '+f1(c.gv[i])});
+  drawQuad(c);
+  $('ins').innerHTML=insights(c).map(t=>`<li>${esc(t)}</li>`).join('');
+  drawRadar();draw7();refreshMail();
+}
+
+/* ---------- Samenvatting, mail en Excel-lijn ---------- */
+const LAB={company:'Organisatie',project:'Project of team',person:'Persoon'};
+const OPTX=['1 – helemaal oneens','2 – oneens','3 – neutraal','4 – eens','5 – helemaal eens'];
+const CODE={company:'O',project:'P',person:'I'};
+const NAAMQ={company:'Naam van de organisatie die je beoordeelt',project:'Naam van het project of team dat je beoordeelt',person:'Naam van de persoon die beoordeeld wordt'};
+function excelHeader(){
+  const h=[`${NAAMQ[st.t]} [N00]`];
+  G.forEach((g,gi)=>{for(let ii=0;ii<g.cnt;ii++)h.push(`${g.n}: ${txt(gi,ii)} [${CODE[st.t]}${String(OFF[gi]+ii+1).padStart(2,'0')}]`)});
+  h.push('Observaties: feiten, uitspraken of context achter je antwoorden [X00]');
+  return h;
+}
+function excelRow(){return [st.nm[st.t]||'',...st.a[st.t].map(v=>v==null?'':OPTX[v-1]),st.no[st.t]||'']}
+function summary(){
+  const c=calc();
+  const lines=[`Sync Radar: ${st.nm[st.t]||'(zonder naam)'} [${LAB[st.t]}]`,`Datum: ${new Date().toISOString().slice(0,10)}`,'',
+    'Kwadranten:',...['S','C','A','St'].map(q=>`${QN[q]}: ${f1(c.Q[q])}`),'',
+    'Synchronisatie-assen (afstemming /100):',...c.ax.map(x=>`${x.n}: ${x.g==null?'–':Math.round(align(x.g))}`),'',
+    '7S-elementen:',...G.slice(0,7).map((g,i)=>`${g.n}: ${f1(c.av[i])}`),'',
+    `Sync-afstemming: ${$('kS').textContent}/100`,`7S-afstemming: ${$('k7').textContent}/100`,`Beantwoord: ${c.n}/${NQ}`,'',
+    ...[...document.querySelectorAll('#ins li')].map(l=>'- '+l.textContent)];
+  if(st.no[st.t])lines.push('','Observaties:',st.no[st.t]);
+  const flat=excelRow().map(v=>String(v).replace(/[\t\r\n]+/g,' '));
+  const semi=flat.map(v=>/[;"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v).join(';');
+  lines.push('','--- Excel-lijn voor SharePoint ---','Plak deze regel in een lege rij, vanaf de kolom [N00]:','',flat.join('\t'),
+    '','--- Dezelfde lijn, gescheiden door puntkomma\'s (;) ---','Voor import als CSV of via Gegevens > Tekst naar kolommen:','',semi);
+  return lines.join('\n');
+}
+function refreshMail(){
+  const body=summary(),subj=`Sync Radar: ${st.nm[st.t]||LAB[st.t]}`;
+  $('mail').href=`mailto:${MAIL_TO}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  $('sumtxt').value=body;$('addr').textContent=MAIL_TO;
+}
+
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.t=b.dataset.t;save();renderQs();update()});
+$('qs').addEventListener('change',e=>{const m=e.target.name&&e.target.name.match(/^q(\d+)$/);if(!m)return;st.a[st.t][+m[1]]=+e.target.value;save();update()});
+$('nm').addEventListener('input',e=>{st.nm[st.t]=e.target.value;save();refreshMail()});
+$('notes').addEventListener('input',e=>{st.no[st.t]=e.target.value;save();refreshMail()});
+$('mail').addEventListener('click',()=>{refreshMail();flash('Je mailprogramma wordt geopend. Controleer de mail en klik daar op verzenden.')});
+$('sample').addEventListener('click',()=>{st.a[st.t]=[...SAMPLE[st.t]];save();renderQs();update();flash('Voorbeeldantwoorden geladen.')});
+let armed=0;
+$('reset').addEventListener('click',()=>{if(!armed){armed=1;$('reset').textContent='Klik nogmaals om te wissen';setTimeout(()=>{armed=0;$('reset').textContent='Antwoorden wissen'},3000);return}
+  armed=0;$('reset').textContent='Antwoorden wissen';st.a[st.t]=blank();save();renderQs();update();flash('Antwoorden gewist.')});
+function flash(t){$('msg').textContent=t;setTimeout(()=>{$('msg').textContent=''},2500)}
+
+/* ---------- Import van een Excel-lijn uit Microsoft Forms ----------
+   Kolomkoppen bevatten codes tussen vierkante haken:
+   [O01]..[O50] organisatie, [P01]..[P50] project of team, [I01]..[I50] persoon,
+   [N00] naam, [X00] observaties. Oude exports met 28 stellingen werken ook. */
+const LVL={O:'company',P:'project',I:'person'};
+let XT=null;
+function csvParse(t){
+  const first=t.split(/\r?\n/)[0]||'',cnt=d=>first.split(d).length;
+  const del=['\t',';',','].sort((a,b)=>cnt(b)-cnt(a))[0];
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===del){row.push(f);f=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=ch}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(c=>String(c).trim()!==''));
+}
+function loadTable(rows){
+  $('xrow').hidden=true;XT=null;
+  rows=(rows||[]).filter(r=>r.some(c=>String(c??'').trim()!==''));
+  if(!rows||rows.length<2){$('xmsg').textContent='Geen gegevens gevonden. Neem ook de kopregel mee.';return}
+  const head=rows[0].map(x=>String(x??'')),map=[];
+  head.forEach((h,i)=>{const m=h.match(/\[([OPINX])(\d{2})\]/);if(m)map.push({i,k:m[1],n:+m[2]})});
+  if(!map.some(m=>'OPI'.includes(m.k))){$('xmsg').textContent='Geen kolommen met codes zoals [O01] gevonden. Gebruik de export van het Sync Radar-formulier.';return}
+  const fi=re=>head.findIndex(h=>re.test(h));
+  const tI=fi(/begintijd|start ?time|tijd van voltooi|completion/i),eI=fi(/^e-?mail/i),nI=(map.find(m=>m.k==='N')||{}).i;
+  XT={rows:rows.slice(1),map};
+  const sel=$('xsel');sel.textContent='';
+  XT.rows.forEach((r,j)=>{const o=document.createElement('option');o.value=j;
+    const bits=[`Lijn ${j+2}`];if(nI!=null&&r[nI])bits.push(String(r[nI]));if(eI>=0&&r[eI])bits.push(String(r[eI]));if(tI>=0&&r[tI])bits.push(String(r[tI]));
+    o.textContent=bits.join(' · ');sel.appendChild(o)});
+  $('xrow').hidden=false;
+  $('xmsg').textContent=`${XT.rows.length} lijn(en) gevonden. Kies er een en klik op importeren.`;
+}
+function importRow(j){
+  if(!XT)return;const r=XT.rows[j],cnt={O:0,P:0,I:0},num=v=>{const m=String(v??'').match(/[1-5]/);return m?+m[0]:null};
+  XT.map.forEach(m=>{if(m.k in cnt&&num(r[m.i])!=null)cnt[m.k]++});
+  const k=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  if(!cnt[k]){$('xmsg').textContent='Deze lijn bevat geen scores.';return}
+  const t=LVL[k],ans=blank();
+  XT.map.forEach(m=>{if(m.k===k&&m.n>=1&&m.n<=NQ)ans[m.n-1]=num(r[m.i])});
+  const nm=XT.map.find(m=>m.k==='N'),no=XT.map.find(m=>m.k==='X');
+  st.t=t;st.a[t]=ans;st.nm[t]=nm?String(r[nm.i]??''):'';st.no[t]=no?String(r[no.i]??''):'';
+  save();renderQs();update();
+  $('xmsg').textContent=`Lijn ${+j+2} geïmporteerd als ${LAB[t].toLowerCase()} (${cnt[k]} van ${NQ} stellingen ingevuld).`;
+  flash('Lijn geïmporteerd.');
+}
+$('xf').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  if(/\.csv$|\.txt$/i.test(f.name)){rd.onload=()=>loadTable(csvParse(String(rd.result)));rd.readAsText(f);return}
+  if(typeof XLSX==='undefined'){$('xmsg').textContent='De Excel-lezer kon niet laden. Sla het bestand in Excel op als CSV, of plak de rijen hieronder.';return}
+  rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];
+    loadTable(XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}))}catch(err){$('xmsg').textContent='Het bestand kon niet gelezen worden.'}};
+  rd.readAsArrayBuffer(f);
+});
+$('xpb').addEventListener('click',()=>{const t=$('xp').value;if(!t.trim()){$('xmsg').textContent='Plak eerst de kopregel en de rijen uit Excel.';return}loadTable(csvParse(t))});
+$('ximp').addEventListener('click',()=>importRow($('xsel').value));
+
+/* ---------- Excel-lijn downloaden (.xlsx) ---------- */
+let DL=null;
+(async()=>{try{const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+  if(d&&typeof XLSX!=='undefined'){DL=d;$('xdl').hidden=false}}catch(e){}})();
+$('xdl').addEventListener('click',async()=>{
+  if(!DL)return;
+  try{
+    const ws=XLSX.utils.aoa_to_sheet([excelHeader(),excelRow()]),wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'Sync Radar');
+    const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    const base=(st.nm[st.t]||LAB[st.t]).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'SyncRadar';
+    await DL.save({filename:`SyncRadar-${base}-${new Date().toISOString().slice(0,10)}.xlsx`,data:buf});
+    flash('Excel-lijn opgeslagen.');
+  }catch(err){
+    const c=err&&err.code;
+    if(c==='declined')flash('Downloaden geannuleerd.');
+    else if(c==='rate_limited')flash('Even wachten en opnieuw proberen.');
+    else if(c==='host_unavailable'){flash('Deze app kan geen bestanden opslaan. Open de tool in een browser.');$('xdl').hidden=true}
+    else{flash('Downloaden is hier niet beschikbaar.');$('xdl').hidden=true}
+  }
+});
+
+renderQs();update();
+}
+</script>
+</body>
+</html>
